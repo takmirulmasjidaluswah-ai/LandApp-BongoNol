@@ -273,7 +273,7 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
   try{var ua=navigator.userAgent||'',ud=navigator.userAgentData;
     if(/Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|webOS|BlackBerry/i.test(ua)||(ud&&ud.mobile===true)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))document.documentElement.className+=' mob'}catch(e){}
   window.appReady=function(){try{if(window.AndroidApp&&window.AndroidApp.ready)window.AndroidApp.ready()}catch(e){}var x=document.getElementById('spl');if(x&&!x.__h){x.__h=1;x.className+=' done';setTimeout(function(){x.className+=' out';setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},700)},380)}};
-  var B='1.14.0 · 20261226.1',errs=[];window.__errs=errs;
+  var B='1.15.0 · 20261226.2',errs=[];window.__errs=errs;
   window.addEventListener('error',function(e){errs.push((e.message||'error')+(e.lineno?' (baris '+e.lineno+':'+e.colno+')':''))});
   window.addEventListener('unhandledrejection',function(e){errs.push('Promise: '+((e.reason&&e.reason.message)||e.reason))});
   function box(title,body){
@@ -328,8 +328,22 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
   <div id="ad" style="display:none">
     <div class="mebar"><span id="me"></span><button class="btn sm gh" onclick="logout()">Keluar</button></div>
     <details class="about"><summary id="abt"></summary><div id="chg"></div></details>
+    <div id="secAks">
+    <h3>Yang ditampilkan ke akun admin</h3>
+    <p class="hint">Centang bagian yang boleh dilihat dan diubah akun admin, lalu simpan. Superadmin selalu melihat semuanya.</p>
+    <label class="chk"><input type="checkbox" data-aks="menu"> Tombol menu</label>
+    <label class="chk"><input type="checkbox" data-aks="nav"> Navigasi (menu bawah)</label>
+    <label class="chk"><input type="checkbox" data-aks="banner"> Banner geser</label>
+    <label class="chk"><input type="checkbox" data-aks="ticker"> Teks berjalan</label>
+    <label class="chk"><input type="checkbox" data-aks="notif"> Notifikasi / pengumuman</label>
+    <label class="chk"><input type="checkbox" data-aks="mou"> Dokumen MOU (hanya lihat)</label>
+    <button class="btn" onclick="saveAks()">Simpan hak akses admin</button>
+    </div>
+    <div id="secDok">
     <h3>Dokumen</h3>
     <button class="btn gh" id="mouBtn" onclick="openMou()">MOU Kerjasama</button>
+    </div>
+    <div id="secMenu">
     <h3>Menu — geser tombol untuk tampil/sembunyi</h3>
     <div id="ml"></div>
     <h3 id="ft">Tambah menu baru</h3>
@@ -340,6 +354,8 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
     <label>Urutan</label><input id="mUr" type="number" placeholder="17">
     <button class="btn" onclick="saveM()">Simpan menu</button>
     <button class="btn gh" style="margin-top:8px" onclick="resetF()">Batal / form baru</button>
+    </div>
+    <div id="secNav">
 
     <h3>Tombol pintasan (menu bawah, maks. 5)</h3>
     <div id="nl"></div>
@@ -350,6 +366,7 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
     <label>Urutan</label><input id="nUr" type="number" placeholder="4">
     <button class="btn" onclick="saveN()">Simpan tombol</button>
     <button class="btn gh" style="margin-top:8px" onclick="resetN()">Batal / form baru</button>
+    </div>
 
     <div id="secTk">
     <h3>Teks berjalan (maks. 30)</h3>
@@ -361,6 +378,7 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
     <button class="btn gh" style="margin-top:8px" onclick="resetTk()">Batal / form baru</button>
     </div>
 
+    <div id="secBn">
     <h3>Banner geser (maks. 10)</h3>
     <div id="bl"></div>
     <div id="bRep" class="hint" style="display:none"></div>
@@ -370,6 +388,7 @@ html:not(.mob):not(.apk) body{padding-bottom:28px}
     <label style="display:block;margin-top:12px">Atau tempel link Google Drive / URL gambar</label>
     <input id="bUrl" placeholder="https://drive.google.com/file/d/.../view">
     <button class="btn gh" id="ba" onclick="addB()">Tambah dari link</button>
+    </div>
 
     <div id="secNtf">
     <h3>Notifikasi / pengumuman</h3>
@@ -516,8 +535,8 @@ function ico(v){const k=String(v==null?'':v).replace(/\uFE0F/g,'').trim(),n=ICON
 function buildPick(){['pk1:mIk','pk2:nIk'].forEach(s=>{const[p,i]=s.split(':');$(p).innerHTML=Object.keys(ICONS).map(k=>`<button type="button" title="${k}" data-k="${k}" data-t="${i}">${ico(k)}</button>`).join('');
   $(p).onclick=e=>{const b=e.target.closest('button');if(b)$(b.dataset.t).value=b.dataset.k}})}
 window.__main=1;
-const APP_VERSION='1.14.0',APP_BUILD='20261226.1';
-const CHANGES=[['1.14.0','Nama aplikasi menjadi SID Bongo Nol; APK dibuild otomatis setiap ada perubahan'],['1.13.0','Teks berjalan: tambah, ubah, urutkan, aktif/nonaktif, hapus; banner: ganti gambar'],['1.12.0','Halaman GitHub Pages tanpa spanduk: tautan /exec dibuka lewat pembungkus'],['1.11.0','Aplikasi Android (APK) via GitHub, notifikasi melayang, info update APK'],['1.10.2','Mode pratinjau: file bisa dibuka di luar Apps Script dengan data contoh'],['1.10.1','Pemantau kegagalan: pesan penyebab tampil di layar'],['1.10.0','Penanda versi, pesan diagnosa database, peta tahan format JSON'],['1.9.0','MOU admin pratinjau, Peta Desa'],['1.8.0','Peran Admin & Superadmin'],['1.7.0','Transisi banner + mode acak'],['1.6.0','MOU kerjasama'],['1.5.0','Banner dari Google Drive'],['1.4.0','Ikon garis SVG'],['1.3.0','Tampilan responsif'],['1.2.0','Tombol pintasan'],['1.1.0','Pilihan tema'],['1.0.0','Versi awal']];
+const APP_VERSION='1.15.0',APP_BUILD='20261226.2';
+const CHANGES=[['1.15.0','Tombol menu & navigasi khusus superadmin; daftar centang bagian yang tampil untuk akun admin'],['1.14.0','Nama aplikasi menjadi SID Bongo Nol; APK dibuild otomatis setiap ada perubahan'],['1.13.0','Teks berjalan: tambah, ubah, urutkan, aktif/nonaktif, hapus; banner: ganti gambar'],['1.12.0','Halaman GitHub Pages tanpa spanduk: tautan /exec dibuka lewat pembungkus'],['1.11.0','Aplikasi Android (APK) via GitHub, notifikasi melayang, info update APK'],['1.10.2','Mode pratinjau: file bisa dibuka di luar Apps Script dengan data contoh'],['1.10.1','Pemantau kegagalan: pesan penyebab tampil di layar'],['1.10.0','Penanda versi, pesan diagnosa database, peta tahan format JSON'],['1.9.0','MOU admin pratinjau, Peta Desa'],['1.8.0','Peran Admin & Superadmin'],['1.7.0','Transisi banner + mode acak'],['1.6.0','MOU kerjasama'],['1.5.0','Banner dari Google Drive'],['1.4.0','Ikon garis SVG'],['1.3.0','Tampilan responsif'],['1.2.0','Tombol pintasan'],['1.1.0','Pilihan tema'],['1.0.0','Versi awal']];
 
 /* ===== Mode pratinjau: dibuka di luar Apps Script (mis. pratinjau file) -> data contoh ===== */
 const PREVIEW=typeof google==='undefined'||!google.script;
@@ -771,10 +790,14 @@ function gate(){
   $('abt').textContent='Tentang aplikasi · v'+APP_VERSION+' (build '+APP_BUILD+')';
   $('chg').innerHTML=CHANGES.map(x=>'<div><b>v'+esc(x[0])+'</b> — '+esc(x[1])+'</div>').join('');
   $('me').innerHTML='Masuk sebagai <b>'+esc(A.me.user)+'</b> · '+(A.me.role==='superadmin'?'Superadmin':'Admin');
-  $('secTk').style.display=(can('ticker_add')||can('ticker_edit'))?'':'none';$('secCfg').style.display=can('config')?'':'none';$('secUsr').style.display=can('users')?'':'none';
+  $('secTk').style.display=(can('ticker_add')||can('ticker_edit'))?'':'none';$('secCfg').style.display=can('config')?'':'none';
+  [['secMenu','menu_edit'],['secNav','nav_edit'],['secBn','banner_edit'],['secDok','mou_view'],['secAks','config']].forEach(x=>$(x[0]).style.display=can(x[1])?'':'none');
+  document.querySelectorAll('[data-aks]').forEach(x=>x.checked=(A.akses||[]).includes(x.dataset.aks));$('secUsr').style.display=can('users')?'':'none';
   $('mouBtn').textContent=can('mou_edit')?'Buka MOU Kerjasama (bisa diedit)':'Lihat MOU Kerjasama (pratinjau)';
   $('ul').innerHTML=(A.users||[]).map(u=>`<div class="row"><span class="ri">${ico('users')}</span><div class="n">${esc(u.Username)}<small>${u.Role==='superadmin'?'Superadmin':'Admin'}${u.Aktif?'':' · nonaktif'}</small></div><button class="sg ${u.Aktif?'on':''}" onclick="tgU('${esc(u.Username)}',${!u.Aktif})" aria-label="Aktif"></button><button onclick="edU('${esc(u.Username)}')">✏️</button><button onclick="delU('${esc(u.Username)}')">🗑️</button></div>`).join('');
 }
+function saveAks(){const l=[...document.querySelectorAll('[data-aks]:checked')].map(x=>x.dataset.aks);
+  google.script.run.withSuccessHandler(r=>sync(r,'Hak akses admin tersimpan')).withFailureHandler(err).saveAksesAdmin(PW,l)}
 function mouRO(){const ro=!can('mou_edit');$('mt').readOnly=ro;
   document.querySelectorAll('#mf input').forEach(x=>{x.readOnly=ro;if(x.type==='date')x.disabled=ro});
   ['mSv','mRs','chips','mHint'].forEach(i=>$(i).style.display=ro?'none':'');

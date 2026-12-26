@@ -48,6 +48,14 @@ st=deleteTicker(T,ids[0]);
 ok('10 superadmin menghapus', st.ticker.length===2 && !st.ticker.some(x=>x.ID===ids[0]));
 ok('11 teks kosong ditolak', /wajib/.test(throws(()=>saveTicker(T,{ID:'',Teks:'   '}))||''));
 ok('12 teks >300 huruf ditolak', /panjang/.test(throws(()=>saveTicker(T,{ID:'',Teks:'x'.repeat(301)}))||''));
+const izin=f=>/izin/.test(throws(f)||'');
+ok('13 bawaan: admin tidak boleh ubah menu & navigasi', izin(()=>saveMenu(A,{ID:''})) && izin(()=>saveNav(A,{ID:''})) && !adminLogin(A).me.can.includes('menu_edit'));
+ok('14 admin tidak boleh mengatur hak akses', izin(()=>saveAksesAdmin(A,['menu'])));
+st=saveAksesAdmin(T,['menu']);
+ok('15 superadmin mencentang menu saja', JSON.stringify(st.akses)==='["menu"]' && adminLogin(A).me.can.includes('menu_edit') && izin(()=>saveTicker(A,{Teks:'x'})));
+st=saveAksesAdmin(T,[]);
+ok('16 semua centang dilepas', st.akses.length===0 && izin(()=>saveMenu(A,{ID:''})) && st.me.can.includes('menu_edit'));
+saveAksesAdmin(T,['banner','ticker','notif','mou']);
 for(let i=0;i<40;i++){try{saveTicker(T,{ID:'',Teks:'t'+i})}catch(e){}}
 ok('13 batas maksimal 30 teks', adminLogin(T).ticker.length===30, String(adminLogin(T).ticker.length));
 // ---- banner: ganti gambar ----

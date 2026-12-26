@@ -3,8 +3,8 @@
  * Langkah: tempel file ini sebagai Code.gs, jalankan setup() sekali, lalu Deploy > Web app.
  */
 // ===== VERSI (harus sama dengan di Index.html; naik setiap build) =====
-const APP_VERSION = '1.14.0';
-const APP_BUILD = '20261226.1';
+const APP_VERSION = '1.15.0';
+const APP_BUILD = '20261226.2';
 const SS = () => SpreadsheetApp.getActiveSpreadsheet();
 // Link khusus: #beranda, #tema, #admin. Selain itu = URL biasa.
 const NAV_DEF = [['Beranda', 'home', '#beranda'], ['Tema', 'palette', '#tema'], ['Admin', 'settings', '#admin']];
@@ -124,6 +124,7 @@ function adminLogin(pw) {
   };
   st.ticker = (() => { try { tickerSheet_(); return ticker_(false); } catch (e) { return []; } })();
   st.notif = (() => { try { return rows_('Notifikasi').map(r => ({ ID: String(r.ID), Judul: String(r.Judul), Isi: String(r.Isi), Link: String(r.Link), Aktif: isOn_(r.Aktif) })); } catch (e) { return []; } })();
+  if (me.role === 'superadmin') st.akses = aksesAdmin_();
   if (PERM.users.includes(me.role)) st.users = users_().map(r => ({ Username: r.Username, Role: r.Role, Aktif: isOn_(r.Aktif) }));
   return st;
 }
@@ -451,7 +452,28 @@ const PERM = {
   notif_add: ['admin', 'superadmin'], notif_edit: ['admin', 'superadmin'], notif_delete: ['superadmin'],
   config: ['superadmin'], users: ['superadmin']
 };
-const can_ = role => Object.keys(PERM).filter(k => PERM[k].includes(role));
+// Bagian panel yang bisa dibuka superadmin untuk akun admin (lewat daftar centang di Panel Admin).
+// Bawaan: tombol menu & navigasi TIDAK ditampilkan ke admin.
+const BAGIAN = ['menu', 'nav', 'banner', 'ticker', 'notif', 'mou'];
+const AKSES_BAWAAN = 'banner,ticker,notif,mou';
+function aksesAdmin_() {
+  const v = cfg_().admin_akses;
+  return String(v === undefined || v === '' ? AKSES_BAWAAN : v).split(',').filter(x => BAGIAN.includes(x));
+}
+function boleh_(role, perm) {
+  if (!(PERM[perm] || []).includes(role)) return false;
+  const bagian = perm.split('_')[0];
+  return role !== 'admin' || !BAGIAN.includes(bagian) || aksesAdmin_().includes(bagian);
+}
+const can_ = role => Object.keys(PERM).filter(k => boleh_(role, k));
+function saveAksesAdmin(pw, list) {
+  auth_(pw, 'config');
+  const val = BAGIAN.filter(x => (list || []).includes(x)).join(',') || '-';   // '-' = tidak ada
+  const sh = SS().getSheetByName('Config');
+  const i = sh.getDataRange().getValues().findIndex(r => r[0] === 'admin_akses');
+  if (i > 0) sh.getRange(i + 1, 2).setValue(val); else sh.appendRow(['admin_akses', val]);
+  return adminLogin(pw);
+}
 const salt_ = () => 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
 const hash_ = (salt, pw) => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pw, Utilities.Charset.UTF_8));
 
@@ -475,7 +497,7 @@ function auth_(token, perm) {
   const ss = JSON.parse(s);
   const row = users_().find(r => String(r.Username) === ss.u && isOn_(r.Aktif));
   if (!row) throw new Error('Akun tidak aktif');
-  if (perm && !(PERM[perm] || []).includes(row.Role)) throw new Error('Anda tidak memiliki izin untuk aksi ini');
+  if (perm && !boleh_(row.Role, perm)) throw new Error('Anda tidak memiliki izin untuk aksi ini');
   return { user: row.Username, role: row.Role };
 }
 

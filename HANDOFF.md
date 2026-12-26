@@ -8,7 +8,9 @@ Isi lengkap proyek ada di zip yang sama (struktur folder di bagian 4).
 - Workflow: setiap push ke main/master membuild APK (tanpa pengecualian berkas).
 - `github_repo` bawaan di Code.gs dikosongkan (APK memakai repo tempatnya dibuild).
 - `exec_url` Bongo Nol (sudah dipasang di config.json): https://script.google.com/macros/s/AKfycbwxOmll2E5ywVn89FEYsdZp57MjLpmakPaH3PXm-Kt_0IAlN_Te8bgu0k_CSet1w-0L/exec
-- **BELUM:** repo GitHub Bongo Nol belum diketahui. Link /exec dan repo Mustika di bagian 2 tidak berlaku untuk Bongo Nol.
+- Repo: takmirulmasjidaluswah-ai/LandApp-BongoNol.
+- APK: link non-/exec dibuka di peramban/aplikasi terkait; link /exec dibuka dalam bingkai tanpa spanduk; link /exec desa ini bisa dibuka dari luar aplikasi (intent-filter). Belum diuji di HP.
+- v1.15.0: menu & navigasi bawaan khusus superadmin; Config `admin_akses` diatur lewat daftar centang (saveAksesAdmin).
 
 ## 1. Ringkasan
 Aplikasi **Sistem Informasi Desa (SID) Desa Mustika** (Paguyaman, Boalemo):

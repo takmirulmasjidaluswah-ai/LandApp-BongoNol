@@ -62,16 +62,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    static boolean isExternal(String u) {
-        if (u == null) return false;
-        String l = u.toLowerCase();
-        return l.startsWith("tel:") || l.startsWith("mailto:") || l.startsWith("sms:") || l.startsWith("geo:")
-                || l.startsWith("market:") || l.startsWith("intent:") || l.startsWith("whatsapp:")
-                || l.startsWith("https://wa.me/") || l.startsWith("https://api.whatsapp.com/")
-                || l.startsWith("https://maps.app.goo.gl/") || l.startsWith("https://www.google.com/maps")
-                || l.startsWith("https://maps.google.com");
-    }
-
     static boolean trusted(String origin) {
         if (origin == null) return false;
         try {
@@ -99,21 +89,41 @@ public class MainActivity extends Activity {
 
     /** Mengembalikan true jika tautan sudah ditangani (dibuka di luar / Activity baru). */
     boolean handle(String url) {
-        if (url == null || url.equals("about:blank")) return true;
-        if (isExternal(url)) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Exception ignored) {
+        if (url == null || url.equals("about:blank") || url.startsWith(BASE)) return true;
+        String l = url.toLowerCase();
+        if (l.startsWith("data:") || l.startsWith("blob:") || l.startsWith("javascript:")) return false;
+        // link /exec selalu dibuka di dalam aplikasi lewat bingkai (tanpa spanduk Google)
+        if (isExec(url)) {
+            startActivity(new Intent(this, MainActivity.class).putExtra("url", url));
+            return true;
+        }
+        // link lain (situs web, WhatsApp, telepon, dll.) dibuka di peramban / aplikasi terkait
+        openExternal(url);
+        return true;
+    }
+
+    void openExternal(String url) {
+        String fallback = null;
+        try {
+            Intent i;
+            if (url.startsWith("intent:")) {
+                i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                fallback = i.getStringExtra("browser_fallback_url");
+                // batasi: hanya boleh membuka komponen yang memang untuk dibuka dari peramban
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+                i.setComponent(null);
+                i.setSelector(null);
+            } else {
+                i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             }
-            return true;
-        }
-        if (wrapperMode) {
-            Intent i = new Intent(this, MainActivity.class);
-            i.putExtra("url", url);
             startActivity(i);
-            return true;
+        } catch (Exception e) {
+            if (fallback != null && (fallback.startsWith("https://") || fallback.startsWith("http://"))) {
+                openExternal(fallback);
+            } else {
+                Toast.makeText(this, "Tidak ada aplikasi untuk membuka link ini.", Toast.LENGTH_LONG).show();
+            }
         }
-        return false;
     }
 
     // ---------- siklus hidup ----------
@@ -125,6 +135,13 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
         String link = getIntent().getStringExtra("url");
+        // link /exec desa ini yang diketuk dari luar aplikasi (WhatsApp, peramban, dll.)
+        String dariLuar = null;
+        Uri data = getIntent().getData();
+        if (link == null && data != null && isExec(data.toString())
+                && String.valueOf(data.getPath()).equals(Uri.parse(BuildConfig.EXEC_URL).getPath())) {
+            dariLuar = data.toString();
+        }
         boolean linkMode = link != null && link.length() > 0;
         wrapperMode = !linkMode || isExec(link);
 
@@ -136,7 +153,7 @@ public class MainActivity extends Activity {
 
         if (!linkMode) {
             showSplash();
-            web.loadDataWithBaseURL(BASE, wrapper(BuildConfig.EXEC_URL), "text/html", "utf-8", null);
+            web.loadDataWithBaseURL(BASE, wrapper(dariLuar != null ? dariLuar : BuildConfig.EXEC_URL), "text/html", "utf-8", null);
             Notif.channels(this);
             Notif.schedule(this);
             askNotifPerm();

@@ -17,6 +17,7 @@ android {
     defaultConfig {
         applicationId p('package_id', 'app.sid.desa')
         minSdk 24
+        manifestPlaceholders = [execPath: new URI(p('exec_url', 'https://script.google.com/kosong')).path]
         targetSdk 34
         versionCode p('version_code', '1').toInteger()
         versionName p('version_name', '1.0.0')
