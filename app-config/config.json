@@ -1,0 +1,9 @@
+{
+  "app_name": "SID Bongo Nol",
+  "package_id": "id.bongonol.sid",
+  "exec_url": "https://script.google.com/macros/s/AKfycbwxOmll2E5ywVn89FEYsdZp57MjLpmakPaH3PXm-Kt_0IAlN_Te8bgu0k_CSet1w-0L/exec",
+  "theme_color": "#3F8F12",
+  "icon_background": "#FFFFFF",
+  "version_prefix": "1.0",
+  "notif_interval_minutes": 15
+}
